@@ -33,7 +33,8 @@
         <div class="interactive">
           <label for="hash-input">Try it — type anything:</label>
           <input type="text" id="hash-input" placeholder="hello, bitcoin!" autocomplete="off">
-          <div class="output" id="hash-output">Hash will appear here…</div>
+          <p class="live-status" id="hash-status" aria-live="polite">Type above to compute SHA-256 in real time</p>
+          <div class="output hash-output" id="hash-output">Hash will appear here…</div>
         </div>
       </article>
 
@@ -47,8 +48,16 @@
         <p class="note">Difficulty ↑ → target ↓ → more leading zeros required → more guesses on average.</p>
         <div class="interactive">
           <label for="difficulty">Leading zeros required: <strong id="zeros-display">4</strong></label>
-          <input type="range" id="difficulty" min="1" max="8" value="4">
-          <button id="mine-btn">Simulate mining</button>
+          <input type="range" id="difficulty" min="1" max="6" value="4">
+          <div class="btn-row">
+            <button id="mine-btn">Simulate mining</button>
+            <button id="mine-stop-btn" class="secondary" hidden>Stop</button>
+          </div>
+          <div class="pow-viz" id="pow-viz" hidden>
+            <div class="pow-stat"><span class="pow-label">Nonce</span><span class="pow-value" id="pow-nonce">0</span></div>
+            <div class="pow-stat"><span class="pow-label">Attempts/sec</span><span class="pow-value" id="pow-rate">—</span></div>
+          </div>
+          <div class="hash-preview" id="pow-hash-preview" hidden></div>
           <div class="output" id="pow-output">Click simulate to hunt for a valid hash…</div>
         </div>
       </article>
@@ -61,17 +70,36 @@
           <code>Block<sub>n</sub>.prevHash = H(Block<sub>n−1</sub>)</code>
         </div>
         <div class="chain-viz" id="chain-viz"></div>
-        <button id="add-block-btn">Add honest block</button>
-        <button id="fork-btn" class="secondary">Try a shorter fork</button>
+        <p class="live-status" id="chain-status" aria-live="polite">Main chain: 3 blocks. Honest chain wins when it is longest.</p>
+        <div class="btn-row">
+          <button id="add-block-btn">Add honest block</button>
+          <button id="fork-btn" class="secondary">Try a shorter fork</button>
+        </div>
       </article>
 
       <article class="card highlight">
         <h2>4. Attacker Catch-Up Probability (Section 11)</h2>
         <p>The paper's key result: if an attacker has fraction <em>q</em> of hash power and honest nodes have <em>p = 1 − q</em>, the probability the attacker ever catches up from <em>z</em> blocks behind is:</p>
-        <div class="formula big">
-          <code>P(catch up) = 1 − Σ<sub>k=0</sub><sup>∞</sup> (λ<sup>k</sup>e<sup>−λ</sup>/k!) · [1 − (q/p)<sup>z−k</sup>]</code>
+        <div class="formula big math-formula" aria-label="Attacker catch-up probability formula">
+          <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+            <mi>P</mi><mo>(</mo><mtext>catch up</mtext><mo>)</mo>
+            <mo>=</mo>
+            <mn>1</mn><mo>−</mo>
+            <munderover>
+              <mo>∑</mo>
+              <mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow>
+              <mi>∞</mi>
+            </munderover>
+            <mfrac>
+              <mrow><msup><mi>λ</mi><mi>k</mi></msup><msup><mi>e</mi><mrow><mo>−</mo><mi>λ</mi></mrow></msup></mrow>
+              <mrow><mi>k</mi><mo>!</mo></mrow>
+            </mfrac>
+            <mo>·</mo>
+            <mo>[</mo><mn>1</mn><mo>−</mo><mo>(</mo><mi>q</mi><mo>/</mo><mi>p</mi><msup><mo>)</mo><mrow><mi>z</mi><mo>−</mo><mi>k</mi></mrow></msup><mo>]</mo>
+          </math>
+          <p class="formula-note">where <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>λ</mi><mo>=</mo><mi>z</mi><mo>·</mo><mo>(</mo><mi>q</mi><mo>/</mo><mi>p</mi><mo>)</mo></math>, <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>p</mi><mo>=</mo><mn>1</mn><mo>−</mo><mi>q</mi></math></p>
         </div>
-        <p class="note">where λ = z · (q/p). For q &lt; p, this drops exponentially as z grows — that's why confirmations matter.</p>
+        <p class="note">For q &lt; p, this drops exponentially as z grows — that's why confirmations matter.</p>
         <div class="interactive grid-2">
           <div>
             <label for="q-power">Attacker hash power q (%)</label>
@@ -87,6 +115,7 @@
         <div class="result-box" id="attack-result">
           <span class="result-label">P(attacker succeeds)</span>
           <span class="result-value" id="attack-prob">—</span>
+          <span class="result-meta" id="attack-meta">λ = —</span>
         </div>
         <canvas id="prob-chart" width="600" height="200" aria-label="Probability vs confirmations chart"></canvas>
       </article>
@@ -98,7 +127,9 @@
           <span class="formula-label">Tree</span>
           <code>root = H(H(t<sub>1</sub>||t<sub>2</sub>) || H(t<sub>3</sub>||t<sub>4</sub>))</code>
         </div>
+        <p class="live-status">Click any transaction leaf to tamper with it — watch the root hash change.</p>
         <div class="merkle-viz" id="merkle-viz"></div>
+        <div class="output merkle-root-out" id="merkle-root-out"></div>
       </article>
     </section>
 
@@ -174,6 +205,6 @@
     <p>Based on <a href="https://bitcoin.org/bitcoin.pdf" target="_blank" rel="noopener">Bitcoin: A Peer-to-Peer Electronic Cash System</a> by Satoshi Nakamoto (2008)</p>
   </footer>
 
-  <script src="app.js"></script>
+  <script src="app.js" defer></script>
 </body>
 </html>
