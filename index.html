@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bitcoin Whitepaper — Math & Sparkle Guide</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Quicksand:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="hero">
+    <span class="sparkle" aria-hidden="true">✦</span>
+    <h1>Understanding the Bitcoin Whitepaper</h1>
+    <p class="subtitle">Satoshi's math, explained with formulas you can play with — and feminine analogies that actually stick.</p>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-panel="math" role="tab" aria-selected="true">Math Lab</button>
+      <button class="tab" data-panel="analogies" role="tab" aria-selected="false">Sparkle Analogies</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="math" class="panel active" role="tabpanel">
+      <article class="card">
+        <h2>1. Hash Functions</h2>
+        <p>A hash turns any input into a fixed-size fingerprint. Bitcoin uses SHA-256 (256-bit output).</p>
+        <div class="formula">
+          <span class="formula-label">Concept</span>
+          <code>H(x) → {0,1}<sup>256</sup></code>
+        </div>
+        <p class="note">One-way: easy to compute, practically impossible to reverse. Small input change → totally different hash.</p>
+        <div class="interactive">
+          <label for="hash-input">Try it — type anything:</label>
+          <input type="text" id="hash-input" placeholder="hello, bitcoin!" autocomplete="off">
+          <div class="output" id="hash-output">Hash will appear here…</div>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>2. Proof of Work</h2>
+        <p>Miners search for a nonce so the block hash starts with enough leading zeros (meets the <em>target</em>).</p>
+        <div class="formula">
+          <span class="formula-label">Condition</span>
+          <code>SHA-256(block header) &lt; target</code>
+        </div>
+        <p class="note">Difficulty ↑ → target ↓ → more leading zeros required → more guesses on average.</p>
+        <div class="interactive">
+          <label for="difficulty">Leading zeros required: <strong id="zeros-display">4</strong></label>
+          <input type="range" id="difficulty" min="1" max="8" value="4">
+          <button id="mine-btn">Simulate mining</button>
+          <div class="output" id="pow-output">Click simulate to hunt for a valid hash…</div>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>3. Chain Rule — Longest Valid Chain Wins</h2>
+        <p>Each block includes the previous block's hash, forming a chain. Honest nodes always extend the longest chain.</p>
+        <div class="formula">
+          <span class="formula-label">Block linkage</span>
+          <code>Block<sub>n</sub>.prevHash = H(Block<sub>n−1</sub>)</code>
+        </div>
+        <div class="chain-viz" id="chain-viz"></div>
+        <button id="add-block-btn">Add honest block</button>
+        <button id="fork-btn" class="secondary">Try a shorter fork</button>
+      </article>
+
+      <article class="card highlight">
+        <h2>4. Attacker Catch-Up Probability (Section 11)</h2>
+        <p>The paper's key result: if an attacker has fraction <em>q</em> of hash power and honest nodes have <em>p = 1 − q</em>, the probability the attacker ever catches up from <em>z</em> blocks behind is:</p>
+        <div class="formula big">
+          <code>P(catch up) = 1 − Σ<sub>k=0</sub><sup>∞</sup> (λ<sup>k</sup>e<sup>−λ</sup>/k!) · [1 − (q/p)<sup>z−k</sup>]</code>
+        </div>
+        <p class="note">where λ = z · (q/p). For q &lt; p, this drops exponentially as z grows — that's why confirmations matter.</p>
+        <div class="interactive grid-2">
+          <div>
+            <label for="q-power">Attacker hash power q (%)</label>
+            <input type="range" id="q-power" min="1" max="49" value="10">
+            <span class="value" id="q-display">10%</span>
+          </div>
+          <div>
+            <label for="z-blocks">Confirmations z</label>
+            <input type="range" id="z-blocks" min="1" max="12" value="6">
+            <span class="value" id="z-display">6</span>
+          </div>
+        </div>
+        <div class="result-box" id="attack-result">
+          <span class="result-label">P(attacker succeeds)</span>
+          <span class="result-value" id="attack-prob">—</span>
+        </div>
+        <canvas id="prob-chart" width="600" height="200" aria-label="Probability vs confirmations chart"></canvas>
+      </article>
+
+      <article class="card">
+        <h2>5. Merkle Trees</h2>
+        <p>Transactions are hashed in pairs up a tree. The root is committed in the block header — change any leaf, root changes.</p>
+        <div class="formula">
+          <span class="formula-label">Tree</span>
+          <code>root = H(H(t<sub>1</sub>||t<sub>2</sub>) || H(t<sub>3</sub>||t<sub>4</sub>))</code>
+        </div>
+        <div class="merkle-viz" id="merkle-viz"></div>
+      </article>
+    </section>
+
+    <section id="analogies" class="panel" role="tabpanel" hidden>
+      <p class="intro">Think of Bitcoin like planning the most fabulous, tamper-proof event ever — where every detail is verified, sequined, and impossible to fake. ✨</p>
+
+      <article class="analogy-card">
+        <div class="analogy-icon">💄</div>
+        <h3>Digital Signatures</h3>
+        <p class="paper-ref">Whitepaper §2 — Transactions</p>
+        <p>Your private key is your <em>signature red lipstick</em> — only you can apply it. Your public key is the <em>shade everyone recognizes as yours</em>. When you sign a transaction, you're stamping "yes, I approve this transfer" in your unmistakable color. Anyone can verify the stamp; nobody can forge it without your lipstick.</p>
+      </article>
+
+      <article class="analogy-card">
+        <div class="analogy-icon">🪞</div>
+        <h3>Hash Functions</h3>
+        <p class="paper-ref">Whitepaper §3 — Timestamp Server</p>
+        <p>A hash is a <em>magic vanity mirror</em>. Show it the same outfit twice, you get the exact same reflection. Change one accessory — different reflection entirely. You can't reconstruct the outfit from the reflection alone, but you can always check if an outfit matches a reflection you saw before.</p>
+      </article>
+
+      <article class="analogy-card">
+        <div class="analogy-icon">👗</div>
+        <h3>Proof of Work</h3>
+        <p class="paper-ref">Whitepaper §4 — Proof-of-Work</p>
+        <p>Mining is like hunting for a <em>perfect runway look</em> that matches an impossibly specific dress code: "the outfit's ID number must start with eight zeros." You shuffle shoes, bags, and bows (the nonce) until the mirror (hash) says <em>chef's kiss</em>. It's tedious work — and that's the point. Faking it means redoing all that styling from scratch.</p>
+      </article>
+
+      <article class="analogy-card">
+        <div class="analogy-icon">📿</div>
+        <h3>The Blockchain</h3>
+        <p class="paper-ref">Whitepaper §4 — Proof-of-Work</p>
+        <p>Each block is a <em>charm on a bracelet</em>. Every new charm is welded to the previous one — if you swap a charm mid-bracelet, the whole chain of links breaks and everyone notices. The longest bracelet with intact welds is the official story of who paid whom.</p>
+      </article>
+
+      <article class="analogy-card">
+        <div class="analogy-icon">💅</div>
+        <h3>Double Spending</h3>
+        <p class="paper-ref">Whitepaper §1 — Introduction</p>
+        <p>Double spending is wearing the same <em>one-of-a-kind vintage dress</em> to two galas on the same night. Without a shared guest list (the blockchain), you could sneak out of Party A and show up at Party B in the same dress. The chain is the guest list everyone checks — you can't be in two places at once.</p>
+      </article>
+
+      <article class="analogy-card">
+        <div class="analogy-icon">👑</div>
+        <h3>Longest Chain Rule</h3>
+        <p class="paper-ref">Whitepaper §4 — Proof-of-Work</p>
+        <p>Honest nodes follow the <em>most popular group chat thread</em> — the one with the most replies (blocks). A rival trying to rewrite history starts a side thread, but the main chat keeps growing. Unless she can type faster than the entire friend group combined, her alternate story never becomes canon.</p>
+      </article>
+
+      <article class="analogy-card">
+        <div class="analogy-icon">💎</div>
+        <h3>Merkle Trees</h3>
+        <p class="paper-ref">Whitepaper §5 — Network</p>
+        <p>Your jewelry box has nested trays: pairs of earrings bundled together, then those bundles grouped, until one <em>master label</em> on the lid (the Merkle root) describes everything inside. Swap one earring? The lid label changes. You can prove one piece belongs without dumping the whole box on the table.</p>
+      </article>
+
+      <article class="analogy-card">
+        <div class="analogy-icon">🏁</div>
+        <h3>Attacker Catch-Up Math</h3>
+        <p class="paper-ref">Whitepaper §11 — Calculations</p>
+        <p>Imagine you're <em>z outfits ahead</em> in a "get ready" race. A rival (the attacker) is slower but lucky. Satoshi's formula asks: what's the chance she eventually ties your look count? Each extra block you add is another full outfit change she must duplicate — and she has to win a race while you're still getting dressed. Wait for 6 confirmations = let her fall six looks behind before you walk out the door.</p>
+      </article>
+
+      <article class="analogy-card">
+        <div class="analogy-icon">🌸</div>
+        <h3>Network &amp; Consensus</h3>
+        <p class="paper-ref">Whitepaper §5 — Network</p>
+        <p>Nodes gossip like <em>besties at brunch</em> — spreading the latest tea (blocks and transactions). They don't need a central hostess; they just keep sharing until everyone has the same story. First to hear a rumor verifies it (checks signatures &amp; proof-of-work) before passing it on.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <p>Based on <a href="https://bitcoin.org/bitcoin.pdf" target="_blank" rel="noopener">Bitcoin: A Peer-to-Peer Electronic Cash System</a> by Satoshi Nakamoto (2008)</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
