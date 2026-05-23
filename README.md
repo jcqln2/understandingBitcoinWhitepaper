@@ -10,7 +10,8 @@ Open `index.html` in your browser, or serve the folder:
 python3 -m http.server 8080
 ```
 
-Then visit [http://localhost:8080](http://localhost:8080).
+Then visit [http://localhost:8080](http://localhost:8080 locally, 
+https://jolly-cascaron-3bc412.netlify.app/ for deployed version
 
 ## What's inside
 
